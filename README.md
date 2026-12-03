@@ -58,6 +58,60 @@ A detailed look at the classification accuracy. Thanks to SMOTE, the pipeline su
 
 ---
 
+## 📓 Notebook Walkthrough & Exploratory Screenshots
+
+Below is a step-by-step walkthrough of the exploratory analysis and baseline modeling workflow captured directly from `churn_prediction_notebook.ipynb`:
+
+### 1. Loading & Previewing the Dataset
+The raw dataset (`Telco-Customer-Churn.csv`) is loaded into a Pandas DataFrame and inspected with `dataset.head()`. It contains **21 columns** capturing customer demographics (`gender`, `SeniorCitizen`, `Partner`, `Dependents`), account duration (`tenure`), subscribed services (`PhoneService`, `MultipleLines`, `InternetService`, `OnlineSecurity`, `DeviceProtection`, `TechSupport`, `StreamingTV`, etc.), billing details, and the target `Churn` label.
+
+<p align="center">
+  <img src="images/notebook_data_preview.png" width="750" alt="Dataset Head Preview">
+</p>
+
+### 2. Missing Value Check & Descriptive Statistics
+Running `dataset.isnull().sum()` confirms **0 null values** across all 21 columns, while `dataset.describe()` summarizes the **7,043 customer records** across numeric fields:
+* **`SeniorCitizen`**: Binary indicator with a mean of `0.162` (~16.2% senior citizens).
+* **`tenure`**: Ranges from `0` to `72` months, with a mean of `32.37` months and median of `29` months.
+* **`MonthlyCharges`**: Ranges from `$18.25` to `$118.75`, with a mean of `$64.76` and median of `$70.35`.
+
+<p align="center">
+  <img src="images/notebook_data_summary.png" width="750" alt="Missing Values and Summary Statistics">
+</p>
+
+### 3. Target Class Distribution (`Churn`)
+Inspecting `dataset['Churn'].value_counts()` and plotting a Seaborn count plot reveals a clear **class imbalance**:
+* **`0` (No Churn)**: `5,174` customers (~73.5%)
+* **`1` (Churn)**: `1,869` customers (~26.5%)
+
+This imbalance motivates using techniques like SMOTE in the training pipeline so the classifier does not simply favor the majority non-churn class.
+
+<p align="center">
+  <img src="images/notebook_churn_distribution.png" width="700" alt="Churn Distribution Count Plot">
+</p>
+
+### 4. Feature Encoding & Train-Test Split
+After dropping `customerID` (non-predictive identifier) and separating the `Churn` target, the remaining **19 encoded features** are split into training and testing sets using `train_test_split(..., test_size=0.2, random_state=0)`. This produces **`5,634` training rows** (`80%`) and **`1,409` test rows** (`20%`), with categorical attributes converted into numeric representations ready for model training.
+
+<p align="center">
+  <img src="images/notebook_train_test_split.png" width="750" alt="Train-Test Split Output">
+</p>
+
+### 5. Baseline Confusion Matrix Evaluation
+Evaluating `y_test` against `y_pred` on the `1,409` held-out test samples produces the following breakdown:
+* **True Negatives (`No Churn` correctly predicted)**: `930`
+* **False Positives (`No Churn` predicted as `Churn`)**: `111`
+* **False Negatives (`Churn` predicted as `No Churn`)**: `185`
+* **True Positives (`Churn` correctly predicted)**: `183`
+
+This corresponds to an overall test accuracy of **~79.0%** (`1,113 / 1,409`), with **~62.2% precision** and **~49.7% recall** on the `Churn` class—highlighting why SMOTE oversampling and hyperparameter tuning in `train.py` are valuable for improving minority-class recall.
+
+<p align="center">
+  <img src="images/notebook_confusion_matrix.png" width="600" alt="Notebook Confusion Matrix">
+</p>
+
+---
+
 ## 🚀 Getting Started
 
 ### 1. Clone & Install
